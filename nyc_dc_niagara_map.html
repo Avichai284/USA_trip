@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>NYC → DC → Letchworth → Watkins Glen → Niagara → EWR — Trip Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-sA+e2X0p1kWjvZLr3f1qP3rYx3sZ1p2bX9f4g+Y2vQA=" crossorigin=""/>
+  <style>
+    #map { position: absolute; top:0; bottom:0; width:100%; }
+    body, html { height:100%; margin:0; padding:0; }
+    .legend { background: white; padding: 6px 8px; font: 12px/14px Arial, Helvetica, sans-serif; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-o9N1j8kG5QnE2q2Kc1Yp1kHk1s1s3yZ1q2v5Q1Zf3gk=" crossorigin=""></script>
+<script>
+  // Initialize map centered on Upstate NY / NYC midpoint but zoomed out for full route
+  var map = L.map('map').setView([41.5, -78.0], 6);
+
+  // Add OpenStreetMap tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Marker icon grouping
+  var redIcon = new L.Icon.Default();
+
+  // Markers
+  L.marker([40.758896, -73.98513]).addTo(map).bindPopup('<b>Midtown Manhattan (Assumed base - Times Square area)</b><br>Assumed Midtown Manhattan base (Times Square/Theater District).');
+  L.marker([40.703564, -74.016678]).addTo(map).bindPopup('<b>Battery Park (Statue of Liberty ferry)</b><br>Battery Park - ferry to Statue of Liberty / Ellis Island.');
+  L.marker([40.689247, -74.044502]).addTo(map).bindPopup('<b>Statue of Liberty (Liberty Island view)</b><br>Statue of Liberty (Liberty Island). Reserve ferry tickets in advance.');
+  L.marker([40.711449, -74.013855]).addTo(map).bindPopup('<b>9/11 Memorial & Museum</b><br>9/11 Memorial & Museum - allow time for reflection and security lines.');
+  L.marker([40.748817, -73.985428]).addTo(map).bindPopup('<b>Empire State Building</b><br>Empire State Building - buy timed entry to skip lines.');
+  L.marker([40.779434, -73.963402]).addTo(map).bindPopup('<b>Central Park & The Met</b><br>Central Park and The Metropolitan Museum of Art.');
+  L.marker([40.703316, -73.988145]).addTo(map).bindPopup('<b>Brooklyn Bridge / DUMBO</b><br>Walk the Brooklyn Bridge, explore DUMBO for skyline photos.');
+  L.marker([40.757, -73.9903]).addTo(map).bindPopup('<b>Port Authority Bus Terminal</b><br>Port Authority - buses to Woodbury Common depart from here.');
+  L.marker([41.31707, -74.125473]).addTo(map).bindPopup('<b>Woodbury Common Premium Outlets</b><br>Woodbury Common - full-day outlet shopping by bus from Port Authority.');
+  L.marker([40.750568, -73.993519]).addTo(map).bindPopup('<b>Penn Station (NY)</b><br>Penn Station - Amtrak departures to Washington, D.C.');
+  L.marker([38.897095, -77.006332]).addTo(map).bindPopup('<b>Union Station (Washington, D.C.)</b><br>Union Station - Amtrak arrival in Washington, D.C.');
+  L.marker([38.8983, -77.0281]).addTo(map).bindPopup('<b>Downtown Washington, D.C. (National Mall area - assumed hotel)</b><br>Assumed downtown DC hotel / National Mall access.');
+  L.marker([40.044437, -76.306229]).addTo(map).bindPopup('<b>Lancaster, PA (Amish Country center)</b><br>Lancaster County - buggy rides, markets, Amish culture.');
+  L.marker([42.5, -78.0]).addTo(map).bindPopup('<b>Letchworth State Park (Glen Iris/Visitor area)</b><br>Letchworth State Park - 'Grand Canyon of the East' (approx. location).');
+  L.marker([42.36721, -76.901886]).addTo(map).bindPopup('<b>Watkins Glen State Park (Gorge Trail)</b><br>Watkins Glen State Park - Gorge Trail and waterfalls.');
+  L.marker([43.081528, -79.06424]).addTo(map).bindPopup('<b>Niagara Falls State Park (Goat Island / Observation area)</b><br>Niagara Falls State Park (U.S. side) - Maid of the Mist boarding nearby.');
+  L.marker([43.048122, -76.147424]).addTo(map).bindPopup('<b>Syracuse / Suggested overnight stop</b><br>Syracuse - suggested overnight stop to break long drive back to NYC.');
+  L.marker([40.689491, -74.174538]).addTo(map).bindPopup('<b>Newark Liberty International Airport (EWR) - Rental Car Return / AirTrain area</b><br>EWR - rental-car return and AirTrain to terminals.');
+
+  // Train route: Penn Station -> Union Station (straight line)
+  var trainRoute = L.polyline([[40.750568, -73.993519], [38.897095, -77.006332]], {weight: 4, dashArray: '8,6'}).addTo(map).bindPopup('Amtrak: NY Penn → Washington Union Station (train route)');
+  
+  // Driving route (approximate straight-path legs) through major stops
+  var drivingRoute = L.polyline([
+    [38.8983, -77.0281],   // Downtown DC (pickup rental)
+    [40.044437, -76.306229], // Lancaster, PA
+    [42.5000, -78.0000],   // Letchworth (approx)
+    [42.367210, -76.901886], // Watkins Glen State Park
+    [43.081528, -79.064240], // Niagara Falls State Park (US)
+    [43.048122, -76.147424], // Syracuse (overnight suggested)
+    [40.689491, -74.174538]  // EWR
+  ], {weight:3}).addTo(map).bindPopup('Suggested driving route: D.C. → Lancaster → Letchworth → Watkins Glen → Niagara → Syracuse → EWR');
+
+  // Fit map to show all markers and routes
+  var group = new L.featureGroup([trainRoute, drivingRoute]);
+  map.fitBounds(group.getBounds().pad(0.15));
+
+  // Add a simple legend control
+  var legend = L.control({position: 'bottomright'});
+  legend.onAdd = function (map) {
+    var div = L.DomUtil.create('div', 'legend');
+    div.innerHTML = '<b>Trip map</b><br>Markers = stops<br>Dashed = Train (Amtrak)<br>Solid = Driving route (approx.)<br><br>Tip: Open this file in a browser to interact with pins and route lines.';
+    return div;
+  };
+  legend.addTo(map);
+</script>
+</body>
+</html>
